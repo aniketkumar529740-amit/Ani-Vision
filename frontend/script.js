@@ -153,12 +153,20 @@ if ($('speechLanguage')) {
 // 6. BACKEND API
 // ==========================================
 
+// ==========================================
+// 6. BACKEND API
+// ==========================================
+
+const API_BASE_URL = 'https://ani-vision.onrender.com';
+
 async function api(path, body) {
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: body ? 'POST' : 'GET',
+
     headers: body
       ? { 'Content-Type': 'application/json' }
       : {},
+
     body: body ? JSON.stringify(body) : undefined
   });
 
