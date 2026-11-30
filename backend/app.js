@@ -22,8 +22,10 @@ const REQUEST_TIMEOUT_MS = Math.max(
 
 app.disable('x-powered-by');
 
+// ==========================================
+// 1. CORS CONFIGURATION
+// ==========================================
 
-// Allow requests from Cloudflare Pages
 const allowedOrigins = [
   'https://anivision.pages.dev'
 ];
@@ -34,10 +36,12 @@ app.use((req, res, next) => {
   if (allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
+
     res.setHeader(
       'Access-Control-Allow-Methods',
       'GET, POST, OPTIONS'
     );
+
     res.setHeader(
       'Access-Control-Allow-Headers',
       'Content-Type, Authorization'
@@ -51,22 +55,25 @@ app.use((req, res, next) => {
   next();
 });
 
-
-
-
-
+// ==========================================
+// 2. SECURITY HEADERS
+// ==========================================
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Referrer-Policy',
+    'strict-origin-when-cross-origin'
+  );
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+
   next();
 });
 
 app.use(express.json({ limit: '10mb' }));
 
 // ==========================================
-// 1. GEMINI CONFIGURATION
+// 3. GEMINI CONFIGURATION
 // ==========================================
 
 function configured() {
@@ -105,78 +112,207 @@ function geminiEndpoint() {
 }
 
 // ==========================================
-// 2. CLEAN TEXT SYSTEM
+// 4. TEXT CLEANING SYSTEM
 // ==========================================
 
 function cleanAssistantText(value) {
   if (typeof value !== 'string') return '';
 
   return value
-    // Remove markdown code blocks.
     .replace(/```[\s\S]*?```/g, ' ')
-
-    // Convert markdown links to their visible text.
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-
-    // Remove URLs.
     .replace(/https?:\/\/\S+/gi, ' ')
-
-    // Remove markdown headings and quote markers.
     .replace(/^\s{0,3}#{1,6}\s*/gm, '')
     .replace(/^\s*>\s*/gm, '')
-
-    // Remove markdown bullet characters.
     .replace(/^\s*[-+*]\s+/gm, '')
     .replace(/^\s*\d+[.)]\s+/gm, '')
-
-    // Remove bold, italic and inline code markers.
     .replace(/[*_`~]/g, '')
-
-    // Keep normal readable letters, numbers and punctuation.
     .replace(/[^\p{L}\p{N}\s.,?!।]/gu, ' ')
-
-    // Remove excessive punctuation.
     .replace(/[.,?!।]{2,}/g, '.')
-
-    // Normalize whitespace.
     .replace(/\s+/g, ' ')
     .trim()
-
-    // Make English text lowercase.
     .toLocaleLowerCase('en-IN');
 }
 
 // ==========================================
-// 3. ANIVISION PROJECT INFORMATION
+// 5. ANIVISION PROJECT INFORMATION
 // ==========================================
 
 const PROJECT_INFO = {
 
   founder:
-    'aniket singh is the founder, maker and developer of anivision. he created this project with his team as a science exhibition project.',
+    'Aniket Singh is the founder, maker and developer of ANIVISION. He developed this project with his team as a school science exhibition project.',
 
   biography:
-    'aniket singh is the founder and developer of anivision. he is associated with gyan bharati school, naveen nagar, nawada, bihar, india. he developed anivision with his team for a school science exhibition. the project reflects an interest in artificial intelligence, software development, computer vision and interactive technology.',
+    'Aniket Singh is the founder and developer of ANIVISION. He is associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India. He developed ANIVISION with his team members Gaurav and Ashwini. The project reflects his interest in artificial intelligence, software development, computer vision and interactive technology.',
+
+  team:
+    'The ANIKET GROUP consists of three members: Aniket Singh, Gaurav and Ashwini. They worked together on the ANIVISION science exhibition project.',
+
+  members:
+    'The two other members of the Aniket Group are Gaurav and Ashwini. Aniket Singh is the founder and developer of ANIVISION.',
 
   purpose:
-    'anivision was developed by aniket singh and his team as a science exhibition project for gyan bharati school, located in naveen nagar, nawada, bihar, india. the main purpose of this project is to demonstrate how artificial intelligence can be used in everyday life through an interactive personal assistant. it brings ai-powered conversations, voice interaction and image understanding together in one application. the project aims to make technology more interactive, accessible and easier to understand. it also demonstrates the practical connection between software development and artificial intelligence.',
+    'ANIVISION was developed by Aniket Singh and his team members Gaurav and Ashwini as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India. Its purpose is to demonstrate how artificial intelligence can be used in everyday life through an interactive personal assistant. It brings AI-powered conversations, voice interaction and image understanding together in one application.',
 
   identity:
-    'anivision is a personal ai voice and vision assistant developed by aniket singh and his team. it is a science exhibition project associated with gyan bharati school, naveen nagar, nawada, bihar, india. it combines ai conversations, voice interaction and image analysis.',
+    'ANIVISION is a personal AI voice and vision assistant developed by Aniket Singh with his team members Gaurav and Ashwini. It is a science exhibition project that combines AI conversations, voice interaction and image analysis.',
 
   school:
-    'anivision was developed as a science exhibition project associated with gyan bharati school, naveen nagar, nawada, bihar, india.',
+    'ANIVISION was developed as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India.',
 
   features:
-    'anivision includes ai-powered conversations, voice input, speech output, image analysis and live camera-based object recognition. its goal is to demonstrate how ai can understand questions and help users interact with visual information.'
+    'ANIVISION includes AI-powered conversations, voice input, speech output, image analysis and camera-based visual understanding. Its goal is to demonstrate how AI can understand questions and help users interact with visual information.'
 };
 
 // ==========================================
-// 4. PERSONAL KNOWLEDGE RECOGNITION
+// 6. TEAM MEMBER INFORMATION
+// ==========================================
+
+const TEAM_INFO = {
+
+  aniket: {
+    name: 'Aniket Singh',
+    description:
+      'Aniket Singh is the founder and developer of ANIVISION. He leads the project and works on its software development and AI integration.'
+  },
+
+  gaurav: {
+    name: 'Gaurav',
+    description:
+      'Gaurav is a member of the Aniket Group and contributed to the team working on the ANIVISION science exhibition project.'
+  },
+
+  ashwini: {
+    name: 'Ashwini',
+    description:
+      'Ashwini is a member of the Aniket Group and contributed to the team working on the ANIVISION science exhibition project.'
+  }
+};
+
+// ==========================================
+// 7. GYAN BHARTI SCHOOL STAFF KNOWLEDGE
+// ==========================================
+
+const TEACHER_INFO = {
+
+  rajiv: {
+    name: 'Rajiv Kumar Sir',
+
+    aliases: [
+      'rajiv kumar',
+      'rajiv sir',
+      'rajiv kumar sir',
+      'राजीव कुमार',
+      'राजीव सर',
+      'राजीव कुमार सर'
+    ],
+
+    description:
+      'Rajiv Kumar Sir is the Vice Principal of Gyan Bharati School. He is a highly respected and excellent science teacher. He teaches Chemistry to Aniket Singh and his classmates. He is known for his dedication to teaching and helping students understand scientific concepts.'
+  },
+
+  umesh: {
+    name: 'Umesh Sir',
+
+    aliases: [
+      'umesh sir',
+      'umesh',
+      'उमेश सर',
+      'उमेश'
+    ],
+
+    description:
+      'Umesh Sir is one of the excellent science teachers at Gyan Bharati School. He teaches Physics to Aniket Singh and his classmates. He plays an important role in helping students understand physics and scientific concepts.'
+  },
+
+  manoj: {
+    name: 'Manoj Sir',
+
+    aliases: [
+      'manoj sir',
+      'manoj',
+      'मनोज सर',
+      'मनोज'
+    ],
+
+    description:
+      'Manoj Sir is one of the dedicated science teachers at Gyan Bharati School. He is appreciated for his teaching and contribution to students academic learning.'
+  },
+
+  ravi: {
+    name: 'Ravi Shankar Sir',
+
+    aliases: [
+      'ravi shankar',
+      'ravi shankar sir',
+      'ravi sir',
+      'रवि शंकर',
+      'रवि शंकर सर',
+      'रवि सर'
+    ],
+
+    description:
+      'Ravi Shankar Sir is the Principal of Gyan Bharati School. He is also an excellent Social Science teacher. He contributes to the academic development and overall management of the school.'
+  },
+
+  rakesh: {
+    name: 'Rakesh Sir',
+
+    aliases: [
+      'rakesh sir',
+      'rakesh',
+      'राकेश सर',
+      'राकेश'
+    ],
+
+    description:
+      'Rakesh Sir is associated with the management of Gyan Bharati School. He helps manage and oversee the overall functioning of the school and plays an important role in its administration.'
+  }
+};
+
+// ==========================================
+// 8. CUSTOM KEYWORD PLACEHOLDER
+// ==========================================
+
+// Replace this with your own keyword later.
+
+const CUSTOM_KEYWORD = 'beta';
+
+// Replace this response whenever you want.
+
+const CUSTOM_KEYWORD_RESPONSE = 'tu apni maa ke pati ko beta bolta hai maine tughe aisee sanskar diye hai bosdi wale teri maa ka beta';
+
+function getCustomKeywordAnswer(message) {
+
+  const keyword = CUSTOM_KEYWORD.toLocaleLowerCase('en-IN');
+
+  if (
+    !keyword ||
+    keyword === 'your_keyword_here' ||
+    keyword.length < 3
+  ) {
+    return null;
+  }
+
+  const question = message.toLocaleLowerCase('en-IN');
+
+  if (question.includes(keyword)) {
+    // Return the response directly.
+    // Do not pass it through cleanAssistantText.
+    return CUSTOM_KEYWORD_RESPONSE;
+  }
+
+  return null;
+}
+
+// ==========================================
+// 9. QUESTION NORMALIZATION
 // ==========================================
 
 function normalizeQuestion(message) {
+
   return message
     .toLocaleLowerCase('en-IN')
     .replace(/[?!.,;:'"()]/g, ' ')
@@ -184,239 +320,376 @@ function normalizeQuestion(message) {
     .trim();
 }
 
+function hasAny(q, patterns) {
+  return patterns.some(pattern => pattern.test(q));
+}
+
+function includesAny(q, words) {
+  return words.some(word => q.includes(word));
+}
+
+// ==========================================
+// 10. TEAM RECOGNITION
+// ==========================================
+
+function getTeamAnswer(q) {
+
+  // Complete group name and group members.
+
+  if (hasAny(q, [
+    /\baniket group\b/,
+    /\bgroup name\b/,
+    /\bname of your group\b/,
+    /\baniket team\b/,
+    /\bteam name\b/,
+    /\bname of the team\b/,
+    /\bwho are the members of the aniket group\b/,
+    /\bmembers of aniket group\b/,
+    /\bwho is in your group\b/,
+    /\bteam members\b/
+  ]) || includesAny(q, [
+    'अनिकेत ग्रुप',
+    'अनिकेत ग्रुप का नाम',
+    'ग्रुप के सदस्य',
+    'टीम के सदस्य',
+    'टीम का नाम',
+    'ग्रुप में कौन',
+    'तुम्हारी टीम'
+  ]) || hasAny(q, [
+    /aniket group ka naam/,
+    /aniket group ke member/,
+    /group ke member/,
+    /team ke member/,
+    /group mein kaun/,
+    /team mein kaun/
+  ])) {
+
+    return PROJECT_INFO.team;
+  }
+
+  // Other two members.
+
+  if (hasAny(q, [
+    /\bother group members\b/,
+    /\bother team members\b/,
+    /\btwo other members\b/,
+    /\bother members of aniket group\b/,
+    /\bwho are the other members\b/,
+    /\bwho worked with aniket\b/
+  ]) || includesAny(q, [
+    'बाकी सदस्य',
+    'दो अन्य सदस्य',
+    'अनिकेत के साथ कौन',
+    'अनिकेत के साथी'
+  ]) || hasAny(q, [
+    /aniket ke sath kaun/,
+    /aniket ke sath kaun kaam/,
+    /baaki members/,
+    /doosre members/
+  ])) {
+
+    return PROJECT_INFO.members;
+  }
+
+  // Individual team member profiles.
+
+  if (
+    q.includes('gaurav') ||
+    q.includes('गौरव')
+  ) {
+    return `${TEAM_INFO.gaurav.name} is a member of the Aniket Group. ${TEAM_INFO.gaurav.description}`;
+  }
+
+  if (
+    q.includes('ashwini') ||
+    q.includes('अश्विनी') ||
+    q.includes('अश्वनी')
+  ) {
+    return `${TEAM_INFO.ashwini.name} is a member of the Aniket Group. ${TEAM_INFO.ashwini.description}`;
+  }
+
+  if (
+    q.includes('aniket singh') ||
+    q.includes('अनिकेत सिंह')
+  ) {
+    return TEAM_INFO.aniket.description;
+  }
+
+  return null;
+}
+
+// ==========================================
+// 11. TEACHER RECOGNITION
+// ==========================================
+
+function getTeacherAnswer(q) {
+
+  // Principal question must be checked separately.
+
+  if (hasAny(q, [
+    /\bwho is the principal\b/,
+    /\bprincipal of gyan bharati\b/,
+    /\bgyan bharati principal\b/,
+    /\bname of the principal\b/,
+    /\bwho is your principal\b/
+  ]) || includesAny(q, [
+    'प्रधानाचार्य कौन',
+    'प्रिंसिपल कौन',
+    'ज्ञान भारती के प्रिंसिपल',
+    'विद्यालय के प्रिंसिपल'
+  ]) || hasAny(q, [
+    /principal kaun hai/,
+    /principal ka naam/,
+    /gyan bharati ka principal/
+  ])) {
+
+    return TEACHER_INFO.ravi.description;
+  }
+
+  // Vice Principal question.
+
+  if (hasAny(q, [
+    /\bwho is the vice principal\b/,
+    /\bvice principal of gyan bharati\b/,
+    /\bgyan bharati vice principal\b/,
+    /\bname of the vice principal\b/
+  ]) || includesAny(q, [
+    'उप प्रधानाचार्य',
+    'वाइस प्रिंसिपल कौन',
+    'ज्ञान भारती के वाइस प्रिंसिपल'
+  ]) || hasAny(q, [
+    /vice principal kaun/,
+    /vice principal ka naam/
+  ])) {
+
+    return TEACHER_INFO.rajiv.description;
+  }
+
+  // Chemistry teacher of Aniket.
+
+  if (hasAny(q, [
+    /\bwho teaches aniket chemistry\b/,
+    /\bwho is aniket chemistry teacher\b/,
+    /\baniket chemistry teacher\b/,
+    /\bchemistry teacher of aniket\b/,
+    /\bwho teaches chemistry to aniket\b/,
+    /\bwho teaches us chemistry\b/
+  ]) || includesAny(q, [
+    'अनिकेत को केमिस्ट्री',
+    'अनिकेत के केमिस्ट्री टीचर',
+    'अनिकेत को रसायन विज्ञान',
+    'केमिस्ट्री कौन पढ़ाते',
+    'केमिस्ट्री कौन पढ़ाते'
+  ]) || hasAny(q, [
+    /aniket ko chemistry kaun/,
+    /aniket ko chemistry kaun padhata/,
+    /aniket ki chemistry teacher/,
+    /chemistry ka teacher kaun/
+  ])) {
+
+    return TEACHER_INFO.rajiv.description;
+  }
+
+  // Physics teacher of Aniket.
+
+  if (hasAny(q, [
+    /\bwho teaches aniket physics\b/,
+    /\baniket physics teacher\b/,
+    /\bphysics teacher of aniket\b/,
+    /\bwho teaches physics to aniket\b/
+  ]) || includesAny(q, [
+    'अनिकेत को फिजिक्स',
+    'अनिकेत के फिजिक्स टीचर',
+    'फिजिक्स कौन पढ़ाते',
+    'भौतिक विज्ञान कौन पढ़ाते'
+  ]) || hasAny(q, [
+    /aniket ko physics kaun/,
+    /physics ka teacher kaun/
+  ])) {
+
+    return TEACHER_INFO.umesh.description;
+  }
+
+  // Individual teacher information.
+
+  const teacherEntries = Object.values(TEACHER_INFO);
+
+  for (const teacher of teacherEntries) {
+
+    if (
+      teacher.aliases.some(alias => q.includes(alias))
+    ) {
+      return teacher.description;
+    }
+  }
+
+  return null;
+}
+
+// ==========================================
+// 12. PROJECT KNOWLEDGE RECOGNITION
+// ==========================================
+
 function getProjectAnswer(message) {
 
   const q = normalizeQuestion(message);
 
-  const has = (patterns) =>
-    patterns.some(pattern => pattern.test(q));
+  // Team questions first.
 
-  const containsHindi = (...words) =>
-    words.some(word => q.includes(word));
+  const teamAnswer = getTeamAnswer(q);
 
-  // ----------------------------------------
-  // FOUNDER, CREATOR, MAKER AND DEVELOPER
-  // ----------------------------------------
+  if (teamAnswer) return teamAnswer;
 
-  const founderQuestion = has([
+  // Teacher questions.
+
+  const teacherAnswer = getTeacherAnswer(q);
+
+  if (teacherAnswer) return teacherAnswer;
+
+  // Founder questions.
+
+  if (hasAny(q, [
     /\bfounder\b/,
     /\bcreator\b/,
     /\bmaker\b/,
     /\bdeveloper\b/,
-    /\bwho made you\b/,
     /\bwho made anivision\b/,
-    /\bwho created you\b/,
     /\bwho created anivision\b/,
-    /\bwho built you\b/,
     /\bwho built anivision\b/,
-    /\bwho developed you\b/,
     /\bwho developed anivision\b/,
-    /\bdeveloper of anivision\b/,
     /\bfounder of anivision\b/,
     /\bcreator of anivision\b/,
-    /\bmaker of anivision\b/,
-    /\bwho is the founder\b/,
-    /\bwho is your founder\b/,
-    /\bwho is your developer\b/,
-    /\bwho is your maker\b/,
-    /\bwho is your creator\b/,
     /\bwho owns anivision\b/,
-    /\bowner of anivision\b/,
-    /\bmade by whom\b/,
-    /\bcreated by whom\b/,
-    /\bdeveloped by whom\b/
-  ]) || containsHindi(
+    /\bowner of anivision\b/
+  ]) || includesAny(q, [
     'किसने बनाया',
-    'किसने बनाया है',
     'किसने विकसित किया',
-    'किसने बनाया था',
     'संस्थापक कौन',
     'डेवलपर कौन',
     'निर्माता कौन',
-    'मेकर कौन',
     'किसने बनाया तुम्हें',
     'तुम्हें किसने बनाया'
-  ) || has([
+  ]) || hasAny(q, [
     /founder kaun/,
     /developer kaun/,
-    /maker kaun/,
     /kisne banaya/,
     /kisne develop kiya/,
-    /kisne create kiya/,
-    /kisne banayi/,
     /kaun banaya/,
-    /kaun hai tumhara founder/,
-    /kaun hai tumhara developer/,
-    /banane wala kaun/,
-    /banaya kisne/
-  ]);
+    /banane wala kaun/
+  ])) {
 
-  if (founderQuestion) {
     return PROJECT_INFO.biography;
   }
 
-  // ----------------------------------------
-  // TELL ME MORE ABOUT FOUNDER
-  // ----------------------------------------
+  // Founder biography.
 
-  if (has([
+  if (hasAny(q, [
     /\babout the founder\b/,
     /\btell me about the founder\b/,
-    /\btell me more about the founder\b/,
-    /\bmore about the founder\b/,
     /\bfounder biography\b/,
-    /\bfounder background\b/,
     /\bfounder profile\b/,
-    /\bwho is aniket singh\b/,
     /\btell me about aniket\b/,
-    /\bmore about aniket\b/,
     /\baniket singh biography\b/,
     /\baniket singh profile\b/
-  ]) || containsHindi(
+  ]) || includesAny(q, [
     'संस्थापक के बारे में',
-    'डेवलपर के बारे में',
     'अनिकेत सिंह के बारे में',
     'अनिकेत के बारे में'
-  ) || has([
+  ]) || hasAny(q, [
     /founder ke bare mein/,
-    /founder ke baare mein/,
-    /founder ki information/,
-    /founder ki biography/,
-    /aniket ke bare mein/,
-    /aniket ke baare mein/
+    /aniket ke bare mein/
   ])) {
+
     return PROJECT_INFO.biography;
   }
 
-  // ----------------------------------------
-  // PROJECT PURPOSE AND REASON
-  // ----------------------------------------
+  // Project purpose.
 
-  if (has([
+  if (hasAny(q, [
     /\bwhy was this project made\b/,
     /\bwhy was anivision made\b/,
     /\bwhy was anivision created\b/,
-    /\bwhy did you create this\b/,
-    /\bwhy did aniket create this\b/,
-    /\bwhy did aniket make anivision\b/,
-    /\bwhy this project\b/,
     /\bwhat is the purpose\b/,
     /\bwhat is the main purpose\b/,
     /\bwhat is the aim\b/,
     /\bwhat is the objective\b/,
-    /\bmain objective\b/,
     /\bproject purpose\b/,
-    /\bproject reason\b/,
-    /\bwhy did you build this\b/,
-    /\bwhy have you built this\b/,
-    /\bwhy are you made\b/,
     /\bscience exhibition\b/,
     /\bschool exhibition\b/,
-    /\bwhy anivision\b/,
-    /\bwhat problem does anivision solve\b/
-  ]) || containsHindi(
+    /\bwhy anivision\b/
+  ]) || includesAny(q, [
     'क्यों बनाया',
     'क्यों बनाई',
     'क्यों बनाया गया',
-    'क्यों बनाई गई',
     'किस उद्देश्य से',
     'क्या उद्देश्य है',
     'मुख्य उद्देश्य',
     'बनाने का कारण',
-    'प्रोजेक्ट क्यों',
     'विज्ञान प्रदर्शनी',
-    'साइंस एग्जिबिशन',
-    'क्यों बनाया गया है'
-  ) || has([
+    'साइंस एग्जिबिशन'
+  ]) || hasAny(q, [
     /project kyun banaya/,
     /project kyu banaya/,
     /anivision kyun banaya/,
-    /anivision kyu banaya/,
     /project ka maksad/,
-    /project ka uddeshya/,
-    /banane ka karan/,
-    /banane ki wajah/,
-    /kisliye banaya/,
-    /science exhibition ke liye/
+    /kisliye banaya/
   ])) {
+
     return PROJECT_INFO.purpose;
   }
 
-  // ----------------------------------------
-  // FOUNDER EDUCATION AND SCHOOL
-  // ----------------------------------------
+  // Founder school.
 
-  if (has([
-    /\bfounder education\b/,
+  if (hasAny(q, [
     /\bwhere does the founder study\b/,
     /\bwhich school does the founder attend\b/,
     /\bwhich school does aniket attend\b/,
-    /\baniket school\b/,
-    /\bschool of aniket\b/,
     /\bfounder school\b/,
-    /\bwhich school made anivision\b/
-  ]) || containsHindi(
+    /\baniket school\b/
+  ]) || includesAny(q, [
     'किस स्कूल में',
     'कौन से स्कूल',
     'कौन सा स्कूल',
-    'किस विद्यालय',
-    'अनिकेत कहां पढ़ता',
-    'अनिकेत किस स्कूल'
-  ) || has([
-    /founder kahan padhta/,
-    /founder kaha padhta/,
-    /founder ki education/,
+    'अनिकेत कहां पढ़ता'
+  ]) || hasAny(q, [
     /aniket kahan padhta/,
     /aniket kaha padhta/,
-    /school ka naam/
+    /founder ki education/
   ])) {
+
     return PROJECT_INFO.school;
   }
 
-  // ----------------------------------------
-  // PROJECT LOCATION
-  // ----------------------------------------
+  // Project location.
 
-  if (has([
+  if (hasAny(q, [
     /\bwhere is anivision from\b/,
     /\bwhere was anivision developed\b/,
     /\bwhere is the project located\b/,
     /\bwhere is the school located\b/,
     /\bproject location\b/,
-    /\bwhich city is anivision from\b/,
-    /\bwhere is naveen nagar\b/,
-    /\bwhere is nawada\b/,
-    /\bwhere is bihar\b/
-  ]) || containsHindi(
+    /\bwhere is nawada\b/
+  ]) || includesAny(q, [
     'कहां स्थित',
     'कहाँ स्थित',
     'कहां बना',
     'कहाँ बना',
-    'किस जगह',
-    'किस स्थान',
     'किस जिले',
     'नवादा कहां',
-    'नवादा कहाँ',
-    'नवीन नगर कहां',
-    'नवीन नगर कहाँ'
-  ) || has([
+    'नवीन नगर कहां'
+  ]) || hasAny(q, [
     /project kahan ka hai/,
-    /project kaha ka hai/,
     /anivision kahan ka hai/,
-    /anivision kaha ka hai/,
     /nawada kahan hai/,
-    /nawada kaha hai/,
-    /naveen nagar kahan hai/,
     /school kahan hai/
   ])) {
+
     return PROJECT_INFO.school;
   }
 
-  // ----------------------------------------
-  // PROJECT IDENTITY
-  // ----------------------------------------
+  // Project identity.
 
-  if (has([
+  if (hasAny(q, [
     /\bwhat is anivision\b/,
     /\bwhat is ani vision\b/,
     /\babout anivision\b/,
@@ -424,72 +697,64 @@ function getProjectAnswer(message) {
     /\bdescribe anivision\b/,
     /\bintroduce anivision\b/,
     /\bexplain this project\b/,
-    /\bwhat are you\b/,
     /\bwho are you\b/,
     /\bintroduce yourself\b/
-  ]) || containsHindi(
+  ]) || includesAny(q, [
     'अनिविजन क्या है',
     'अनिविज़न क्या है',
     'यह प्रोजेक्ट क्या है',
     'तुम कौन हो',
     'अपना परिचय'
-  ) || has([
+  ]) || hasAny(q, [
     /anivision kya hai/,
     /anivision kya hota hai/,
-    /ye project kya hai/,
-    /yeh project kya hai/
+    /ye project kya hai/
   ])) {
+
     return PROJECT_INFO.identity;
   }
 
-  // ----------------------------------------
-  // PROJECT FEATURES
-  // ----------------------------------------
+  // Features.
 
-  if (has([
+  if (hasAny(q, [
     /\bfeatures\b/,
     /\bwhat can anivision do\b/,
     /\bwhat does anivision do\b/,
     /\bcapabilities\b/,
     /\bfunctions of anivision\b/,
-    /\bwhat are your features\b/,
     /\bwhat can you do\b/
-  ]) || containsHindi(
+  ]) || includesAny(q, [
     'क्या कर सकते हो',
     'क्या कर सकता है',
     'फीचर्स बताओ',
-    'क्या विशेषताएं',
-    'क्या क्या कर सकते'
-  ) || has([
+    'क्या विशेषताएं'
+  ]) || hasAny(q, [
     /anivision ke features/,
-    /anivision kya kar sakta/,
-    /anivision kya kya karta/
+    /anivision kya kar sakta/
   ])) {
+
     return PROJECT_INFO.features;
   }
 
-  // ----------------------------------------
-  // FOUNDER NAME ONLY
-  // ----------------------------------------
+  // Founder name.
 
-  if (has([
-    /\baniket singh\b/,
+  if (hasAny(q, [
     /\bfounder name\b/,
-    /\byour founder name\b/
-  ]) || containsHindi(
-    'अनिकेत सिंह',
+    /\byour founder name\b/,
+    /\bwho is aniket singh\b/
+  ]) || includesAny(q, [
     'संस्थापक का नाम',
     'डेवलपर का नाम'
-  )) {
+  ])) {
+
     return PROJECT_INFO.founder;
   }
 
-  // No matching personal knowledge.
   return null;
 }
 
 // ==========================================
-// 5. GEMINI API REQUEST
+// 13. GEMINI API REQUEST
 // ==========================================
 
 async function callGemini(contents, systemInstruction) {
@@ -511,6 +776,7 @@ async function callGemini(contents, systemInstruction) {
     try {
 
       const response = await fetch(endpoint, {
+
         method: 'POST',
 
         headers: {
@@ -533,6 +799,7 @@ async function callGemini(contents, systemInstruction) {
         }),
 
         signal: controller.signal
+
       });
 
       const payload = await response.json().catch(() => ({}));
@@ -549,9 +816,10 @@ async function callGemini(contents, systemInstruction) {
         );
 
         if (
-          response.status === 503 &&
+          (response.status === 503 || response.status === 429) &&
           attempt < MAX_ATTEMPTS
         ) {
+
           await new Promise(resolve =>
             setTimeout(resolve, RETRY_DELAYS[attempt - 1])
           );
@@ -577,6 +845,7 @@ async function callGemini(contents, systemInstruction) {
         .trim();
 
       if (!rawText) {
+
         throw Object.assign(
           new Error('Gemini returned an empty response.'),
           { status: 502 }
@@ -590,6 +859,7 @@ async function callGemini(contents, systemInstruction) {
     } catch (error) {
 
       if (error.name === 'AbortError') {
+
         throw Object.assign(
           new Error('Gemini request timed out.'),
           { status: 504 }
@@ -599,13 +869,15 @@ async function callGemini(contents, systemInstruction) {
       throw error;
 
     } finally {
+
       clearTimeout(timer);
+
     }
   }
 }
 
 // ==========================================
-// 6. HEALTH CHECK
+// 14. HEALTH CHECK
 // ==========================================
 
 app.get('/api/health', (req, res) => {
@@ -618,7 +890,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // ==========================================
-// 7. CONFIGURATION CHECK
+// 15. CONFIGURATION CHECK
 // ==========================================
 
 app.get('/api/config', (req, res) => {
@@ -630,7 +902,7 @@ app.get('/api/config', (req, res) => {
 });
 
 // ==========================================
-// 8. AI CHAT + CUSTOM KNOWLEDGE
+// 16. AI CHAT + CUSTOM KNOWLEDGE
 // ==========================================
 
 app.post('/api/chat', async (req, res, next) => {
@@ -643,12 +915,30 @@ app.post('/api/chat', async (req, res, next) => {
         : '';
 
     if (!message) {
+
       return res.status(400).json({
         error: 'Please enter a message.'
       });
+
     }
 
-    // Check ANIVISION's own knowledge first.
+    // Custom keyword system.
+
+    const customAnswer = getCustomKeywordAnswer(message);
+
+    if (customAnswer !== null) {
+
+      console.log('[CUSTOM KEYWORD] Response found.');
+
+      return res.json({
+        text: customAnswer,
+        source: 'custom_keyword'
+      });
+
+    }
+
+    // ANIVISION project knowledge.
+
     const projectAnswer = getProjectAnswer(message);
 
     if (projectAnswer) {
@@ -662,7 +952,8 @@ app.post('/api/chat', async (req, res, next) => {
 
     }
 
-    // Unknown questions are sent to Gemini.
+    // Gemini fallback.
+
     const history = Array.isArray(req.body.history)
       ? req.body.history.slice(-10)
       : [];
@@ -701,31 +992,27 @@ app.post('/api/chat', async (req, res, next) => {
 
       'Reply in the same language as the user, including Hindi, Hinglish or English. ' +
 
-      'IMPORTANT TEXT RULES: ' +
-
       'Write all English words in lowercase only. ' +
 
       'Never use uppercase English letters. ' +
 
-      'Do not use markdown formatting, headings, hashtags, asterisks, decorative symbols, emojis or unnecessary special characters. ' +
+      'Do not use markdown formatting, headings, hashtags, asterisks, decorative symbols or emojis. ' +
 
       'Use simple natural sentences and normal spaces. ' +
 
-      'Use as few punctuation marks as possible. ' +
+      'Make every answer easy for text-to-speech. ' +
 
-      'Do not spell out individual uppercase letters. ' +
+      'Do not invent personal information about the founder, team members, teachers or school staff. ' +
 
-      'Make every answer easy for a text-to-speech voice to read aloud. ' +
+      'For questions about the Aniket Group, its members are Aniket Singh, Gaurav and Ashwini. ' +
 
-      'Do not invent personal information about the founder. ' +
+      'For questions about Gyan Bharati School staff, use only established project knowledge. ' +
 
-      'If you do not know something, clearly say you do not know. ' +
+      'The founder and developer of ANIVISION is Aniket Singh. ' +
 
-      'For questions about ANIVISION, its founder, developer, creator, maker or purpose, use only the established project information. ' +
+      'ANIVISION was developed with his team as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India. ' +
 
-      'The founder and developer is Aniket Singh. ' +
-
-      'ANIVISION was developed by Aniket Singh with his team as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India.';
+      'If you do not know something, clearly say you do not know.';
 
     const text = await callGemini(contents, instruction);
 
@@ -735,13 +1022,15 @@ app.post('/api/chat', async (req, res, next) => {
     });
 
   } catch (error) {
+
     next(error);
+
   }
 
 });
 
 // ==========================================
-// 9. IMAGE VISION
+// 17. IMAGE VISION
 // ==========================================
 
 app.post('/api/vision', async (req, res, next) => {
@@ -754,9 +1043,11 @@ app.post('/api/vision', async (req, res, next) => {
       typeof image !== 'string' ||
       image.length > MAX_IMAGE_CHARS
     ) {
+
       return res.status(413).json({
         error: 'Image is missing or too large. Choose an image under 7 MB.'
       });
+
     }
 
     const match = image.match(
@@ -764,9 +1055,11 @@ app.post('/api/vision', async (req, res, next) => {
     );
 
     if (!match) {
+
       return res.status(400).json({
         error: 'Please provide a valid JPG, PNG or WebP image.'
       });
+
     }
 
     const mimeType = `image/${match[1].toLowerCase()}`;
@@ -794,7 +1087,7 @@ app.post('/api/vision', async (req, res, next) => {
 
       'Do not use markdown, asterisks, hashtags, emojis or unnecessary symbols. ' +
 
-      'Use simple sentences suitable for text-to-speech reading. ' +
+      'Use simple sentences suitable for text-to-speech. ' +
 
       'Use minimum punctuation.';
 
@@ -830,13 +1123,15 @@ app.post('/api/vision', async (req, res, next) => {
     });
 
   } catch (error) {
+
     next(error);
+
   }
 
 });
 
 // ==========================================
-// 10. FRONTEND
+// 18. FRONTEND
 // ==========================================
 
 app.use(
@@ -854,7 +1149,7 @@ app.get('*', (req, res) => {
 });
 
 // ==========================================
-// 11. GLOBAL ERROR HANDLER
+// 19. GLOBAL ERROR HANDLER
 // ==========================================
 
 app.use((error, req, res, next) => {
@@ -881,21 +1176,29 @@ app.use((error, req, res, next) => {
 });
 
 // ==========================================
-// 12. START SERVER
+// 20. START SERVER
 // ==========================================
 
 app.listen(PORT, '0.0.0.0', () => {
 
   console.log('\n================================');
   console.log('ANIVISION SERVER STARTED');
+
   console.log(`URL: http://localhost:${PORT}`);
+
   console.log(
     `Gemini configured: ${configured() ? 'YES' : 'NO'}`
   );
+
   console.log('Custom Knowledge System: ACTIVE');
+  console.log('Team Recognition System: ACTIVE');
+  console.log('Teacher Knowledge System: ACTIVE');
+  console.log('Principal Recognition: ACTIVE');
+  console.log('Custom Keyword System: ACTIVE');
   console.log('Lowercase Text System: ACTIVE');
   console.log('Clean Response System: ACTIVE');
-  console.log('Founder Knowledge: ACTIVE');
+  console.log('Image Vision System: ACTIVE');
+
   console.log('================================\n');
 
 });
