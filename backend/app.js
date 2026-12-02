@@ -131,8 +131,7 @@ function cleanAssistantText(value) {
     .replace(/[^\p{L}\p{N}\s.,?!।]/gu, ' ')
     .replace(/[.,?!।]{2,}/g, '.')
     .replace(/\s+/g, ' ')
-    .trim()
-    .toLocaleLowerCase('en-IN');
+    .trim();
 }
 
 // ==========================================
@@ -145,7 +144,7 @@ const PROJECT_INFO = {
     'Aniket Singh is the founder, maker and developer of ANIVISION. He developed this project with his team as a school science exhibition project.',
 
   biography:
-    'Aniket Singh is the founder and developer of ANIVISION. He is associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India. He developed ANIVISION with his team members Gaurav and Ashwini. The project reflects his interest in artificial intelligence, software development, computer vision and interactive technology.',
+    'Aniket Singh is the founder and developer of ANIVISION. He is associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar. He developed ANIVISION with his team members Gaurav and Ashwini. The project reflects his interest in artificial intelligence, software development, computer vision and interactive technology.',
 
   team:
     'The ANIKET GROUP consists of three members: Aniket Singh, Gaurav and Ashwini. They worked together on the ANIVISION science exhibition project.',
@@ -154,17 +153,20 @@ const PROJECT_INFO = {
     'The two other members of the Aniket Group are Gaurav and Ashwini. Aniket Singh is the founder and developer of ANIVISION.',
 
   purpose:
-    'ANIVISION was developed by Aniket Singh and his team members Gaurav and Ashwini as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India. Its purpose is to demonstrate how artificial intelligence can be used in everyday life through an interactive personal assistant. It brings AI-powered conversations, voice interaction and image understanding together in one application.',
+    'ANIVISION was developed by Aniket Singh and his team members Gaurav and Ashwini as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar. Its purpose is to demonstrate how artificial intelligence can be used in everyday life through an interactive personal assistant. It brings AI-powered conversations, voice interaction and image understanding together in one application.',
 
   identity:
     'ANIVISION is a personal AI voice and vision assistant developed by Aniket Singh with his team members Gaurav and Ashwini. It is a science exhibition project that combines AI conversations, voice interaction and image analysis.',
 
   school:
-    'ANIVISION was developed as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India.',
+    'ANIVISION was developed as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar.',
 
   features:
     'ANIVISION includes AI-powered conversations, voice input, speech output, image analysis and camera-based visual understanding. Its goal is to demonstrate how AI can understand questions and help users interact with visual information.'
 };
+
+const SCHOOL_INFO =
+  'Gyan Bharati School is located in Naveen Nagar, Nawada, Bihar. It is a well-known school with many students and several branches in Naveen Nagar, Nawada.';
 
 // ==========================================
 // 6. TEAM MEMBER INFORMATION
@@ -233,6 +235,9 @@ const TEACHER_INFO = {
     aliases: [
       'manoj sir',
       'manoj',
+      'mr manoj',
+      'manoj teacher',
+      'science teacher manoj',
       'मनोज सर',
       'मनोज'
     ],
@@ -263,6 +268,8 @@ const TEACHER_INFO = {
     aliases: [
       'rakesh sir',
       'rakesh',
+      'mr rakesh',
+      'rakesh teacher',
       'राकेश सर',
       'राकेश'
     ],
@@ -273,35 +280,51 @@ const TEACHER_INFO = {
 };
 
 // ==========================================
-// 8. CUSTOM KEYWORD PLACEHOLDER
+// 8. CUSTOM KEYWORD RESPONSE SYSTEM
 // ==========================================
 
-// Replace this with your own keyword later.
+// Add your own keyword rules here. Each rule can have multiple keywords.
+// Matching ignores letter case and common punctuation.
+// Example: { keywords: ['school timing', 'school kab khulta hai'], response: '...' }
 
-const CUSTOM_KEYWORD = 'beta';
-
-// Replace this response whenever you want.
-
-const CUSTOM_KEYWORD_RESPONSE = 'tu apni maa ke pati ko beta bolta hai maine tughe aisee sanskar diye hai bosdi wale teri maa ka beta';
+const CUSTOM_KEYWORD_RULES = [
+  // Example rule (uncomment and edit):
+  // {
+  //   keywords: ['my keyword', 'another phrase'],
+  //   response: 'This is the custom response.'
+  // }
+];
 
 function getCustomKeywordAnswer(message) {
+  const question = normalizeQuestion(message);
 
-  const keyword = CUSTOM_KEYWORD.toLocaleLowerCase('en-IN');
+  for (const rule of CUSTOM_KEYWORD_RULES) {
+    if (!rule || typeof rule.response !== 'string' || !rule.response.trim()) {
+      continue;
+    }
 
-  if (
-    !keyword ||
-    keyword === 'your_keyword_here' ||
-    keyword.length < 3
-  ) {
-    return null;
-  }
+    const keywords = Array.isArray(rule.keywords)
+      ? rule.keywords
+      : [rule.keyword];
 
-  const question = message.toLocaleLowerCase('en-IN');
+    const matched = keywords.some((item) => {
+      if (typeof item !== 'string' || !item.trim()) return false;
+      const keyword = normalizeQuestion(item);
+      if (!keyword) return false;
 
-  if (question.includes(keyword)) {
-    // Return the response directly.
-    // Do not pass it through cleanAssistantText.
-    return CUSTOM_KEYWORD_RESPONSE;
+      // English/Roman words use word boundaries; Hindi phrases use includes.
+      if (/^[\x00-\x7F]+$/.test(keyword)) {
+        const escaped = keyword
+          .split(' ')
+          .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('\\s+');
+        return new RegExp(`(^|\\s)${escaped}($|\\s)`, 'i').test(question);
+      }
+
+      return question.includes(keyword);
+    });
+
+    if (matched) return cleanAssistantText(rule.response);
   }
 
   return null;
@@ -545,6 +568,25 @@ function getProjectAnswer(message) {
   const teacherAnswer = getTeacherAnswer(q);
 
   if (teacherAnswer) return teacherAnswer;
+
+  // Gyan Bharati School questions. Keep this specific so unrelated questions
+  // that merely mention the school are not incorrectly answered here.
+  const asksAboutSchool =
+    /\b(about|tell me about|describe|what is|which is|who is)\b.*\b(gyan bharati|gyan)\b/.test(q) ||
+    /\b(gyan bharati|gyan)\b.*\b(school|about|tell me|details|located|location)\b/.test(q) ||
+    includesAny(q, [
+      'ज्ञान भारती स्कूल के बारे में',
+      'ज्ञान भारती के बारे में',
+      'ज्ञान भारती स्कूल क्या है',
+      'ज्ञान भारती स्कूल कहां है',
+      'ज्ञान भारती स्कूल कहाँ है',
+      'ज्ञान भारती के बारे में बताओ',
+      'ज्ञान भारती स्कूल बताओ'
+    ]) ||
+    /gyan bharati ke bare mein|gyan bharati ke baare mein|gyan bharati school kaisa hai|gyan bharati school kahan hai/.test(q);
+
+  if (asksAboutSchool) return SCHOOL_INFO;
+
 
   // Founder questions.
 
@@ -992,25 +1034,27 @@ app.post('/api/chat', async (req, res, next) => {
 
       'Reply in the same language as the user, including Hindi, Hinglish or English. ' +
 
-      'Write all English words in lowercase only. ' +
+      'Use normal capitalization, including correct names such as ANIVISION, Aniket Singh, Gaurav and Ashwini. ' +
 
-      'Never use uppercase English letters. ' +
+      'Do not force all text to lowercase. ' +
 
-      'Do not use markdown formatting, headings, hashtags, asterisks, decorative symbols or emojis. ' +
+      'Do not use markdown formatting, headings, hashtags, asterisks, decorative symbols or emojis unless the user asks. ' +
 
       'Use simple natural sentences and normal spaces. ' +
 
-      'Make every answer easy for text-to-speech. ' +
+      'Make answers clear and suitable for text-to-speech. ' +
 
-      'Do not invent personal information about the founder, team members, teachers or school staff. ' +
+      'Never invent personal information about the founder, team members, teachers or school staff. ' +
 
-      'For questions about the Aniket Group, its members are Aniket Singh, Gaurav and Ashwini. ' +
-
-      'For questions about Gyan Bharati School staff, use only established project knowledge. ' +
+      'The ANIVISION team members are Aniket Singh, Gaurav and Ashwini. Keep these names exactly as written. ' +
 
       'The founder and developer of ANIVISION is Aniket Singh. ' +
 
-      'ANIVISION was developed with his team as a science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar, India. ' +
+      'ANIVISION is a school science exhibition project associated with Gyan Bharati School, Naveen Nagar, Nawada, Bihar. ' +
+
+      'Gyan Bharati School is described in the project knowledge as a well-known school with many students and several branches in Naveen Nagar, Nawada, Bihar. ' +
+
+      'For teacher questions, use only the following established information: Rajiv Kumar Sir is Vice Principal and teaches Chemistry; Umesh Sir teaches Physics; Manoj Sir is a dedicated Science teacher; Ravi Shankar Sir is Principal and teaches Social Science; Rakesh Sir is associated with school management. ' +
 
       'If you do not know something, clearly say you do not know.';
 
@@ -1080,10 +1124,6 @@ app.post('/api/vision', async (req, res, next) => {
       'Never guess when an object is unclear. ' +
 
       'Only describe what is visible. ' +
-
-      'Write all English words in lowercase. ' +
-
-      'Never use uppercase English letters. ' +
 
       'Do not use markdown, asterisks, hashtags, emojis or unnecessary symbols. ' +
 
@@ -1195,7 +1235,7 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log('Teacher Knowledge System: ACTIVE');
   console.log('Principal Recognition: ACTIVE');
   console.log('Custom Keyword System: ACTIVE');
-  console.log('Lowercase Text System: ACTIVE');
+  console.log('Name Case Preservation: ACTIVE');
   console.log('Clean Response System: ACTIVE');
   console.log('Image Vision System: ACTIVE');
 

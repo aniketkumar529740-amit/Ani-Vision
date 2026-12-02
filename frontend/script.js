@@ -10,6 +10,7 @@ const views = ['chat', 'vision', 'camera', 'settings'];
 
 const state = {
   history: [],
+  lastUserMessage: '',
   imageData: null,
   cameraStream: null,
   recognition: null,
@@ -335,6 +336,31 @@ function speakText(text, button) {
 // 9. CHAT MESSAGE DISPLAY
 // ==========================================
 
+function getSchoolImageForMessage(message) {
+  const text = String(message || '').toLocaleLowerCase('en-IN');
+  const hasGyan = /gyan|ज्ञान/.test(text);
+  if (!hasGyan) return null;
+
+  if (/gyan\s*one|ज्ञान\s*वन/.test(text) ||
+      (/science\s*exhibition|साइंस\s*एग्जिबिशन|विज्ञान\s*प्रदर्शनी/.test(text) && hasGyan)) {
+    return { src: './Gyan1.png', alt: 'Gyan Bharati science exhibition' };
+  }
+  return { src: './G.png', alt: 'Gyan Bharati School' };
+}
+
+function appendSchoolImage(container, message) {
+  const imageInfo = getSchoolImageForMessage(message);
+  if (!imageInfo) return;
+
+  const image = document.createElement('img');
+  image.className = 'school-chat-image';
+  image.src = imageInfo.src;
+  image.alt = imageInfo.alt;
+  image.loading = 'lazy';
+  image.addEventListener('error', () => image.remove(), { once: true });
+  container.appendChild(image);
+}
+
 function addMessage(role, value) {
   const messages = $('chatMessages');
   if (!messages) return;
@@ -361,6 +387,10 @@ function addMessage(role, value) {
   bubble.textContent = text;
 
   content.appendChild(bubble);
+
+  if (role === 'assistant') {
+    appendSchoolImage(content, state.lastUserMessage || text);
+  }
 
   if (role === 'assistant') {
     const tools = document.createElement('div');
@@ -414,6 +444,7 @@ async function sendMessage(text) {
   ).trim();
 
   if (!message) return;
+  state.lastUserMessage = message;
 
   stopSpeech();
 
