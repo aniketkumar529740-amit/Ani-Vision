@@ -20,3 +20,10 @@ body.light{color-scheme:light;--bg:#f3f6fc;--surface:#fff;--surface2:#f7f9fd;--t
 @media(max-width:1050px){:root{--sidebar:220px}.main-area{padding-inline:24px}.vision-grid,.camera-layout,.settings-grid{gap:13px}.panel{padding:18px}}
 @media(max-width:760px){.sidebar{position:sticky;inset:0 0 auto;width:100%;height:auto;padding:10px 13px;border-right:0;border-bottom:1px solid var(--line)}.brand{min-height:40px;font-size:15px}.brand-mark{width:36px;height:36px;border-radius:11px;font-size:19px}.brand small{font-size:7px}.side-label,.sidebar-bottom{display:none}.nav-list{display:flex;gap:5px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.nav-list::-webkit-scrollbar{display:none}.nav-btn{flex:1 0 auto;justify-content:center;width:auto;min-height:39px;padding:0 10px;font-size:11px;white-space:nowrap}.nav-btn span{width:auto}.main-area{min-height:calc(100vh - 100px);margin-left:0;padding-inline:17px}.topbar{min-height:75px}.view{padding-top:22px}.vision-grid,.camera-layout,.settings-grid{grid-template-columns:1fr}.welcome{padding:35px 0}.chat-messages{padding-bottom:15px}.composer-foot{align-items:flex-start}.composer-foot>span{max-width:48%;text-align:right}.camera-stage{min-height:230px}}
 @media(max-width:480px){.main-area{padding-inline:12px}.topbar{gap:8px;min-height:68px}.topbar h1{font-size:21px}.eyebrow{font-size:8px}.top-actions{gap:6px}.status-pill{padding:6px 8px;font-size:9px}.icon-btn,.admin-btn{width:34px;height:34px}.welcome h2{font-size:31px}.welcome>.muted{font-size:12px}.suggestions{flex-direction:column;align-items:stretch}.suggestion{text-align:left}.message,.chat-message{max-width:94%}.composer{gap:5px;padding:7px}.composer textarea{min-height:40px;padding:8px 5px;font-size:13px}.round-btn,.send-btn{width:37px;height:37px}.composer-foot{font-size:9px}.wake-btn{font-size:10px}.section-intro{gap:11px}.section-intro h2{font-size:20px}.section-intro p{font-size:11px}.panel{padding:15px;border-radius:15px}.upload-zone{min-height:185px}.camera-controls>button{flex:1 1 auto}.main-footer{line-height:1.8}}
+
+
+
+
+
+
+

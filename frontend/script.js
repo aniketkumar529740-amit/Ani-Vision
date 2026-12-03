@@ -1252,6 +1252,860 @@ window.addEventListener('pagehide', () => {
   }
 });
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   ANIVISION SMART VOICE ASSISTANT
+   Floating Robot + Voice Recognition + Audio Controls
+   HTML, CSS and JavaScript in one file
+===================================================== */
+
+(() => {
+  "use strict";
+
+  // Prevent duplicate initialization
+  if (document.getElementById("avIntroWidget")) return;
+
+  /* ---------------- CONFIGURATION ---------------- */
+
+  const AUDIO_FILES = {
+    en: "./introen.mp3",
+    hi: "./introhi.mp3"
+  };
+
+  const COLLAPSE_DELAY = 5000;
+
+  /* ---------------- INJECT CSS ---------------- */
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #avIntroWidget {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999999;
+      font-family: Arial, sans-serif;
+    }
+
+    #avRobotButton {
+      width: 62px;
+      height: 62px;
+      border: 1px solid #475569;
+      border-radius: 50%;
+      background: #111827;
+      color: white;
+      font-size: 30px;
+      cursor: pointer;
+      box-shadow: 0 5px 25px #0007;
+      transition: .25s;
+    }
+
+    #avRobotButton:hover {
+      transform: scale(1.08);
+    }
+
+    #avIntroPanel {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: 76px;
+      width: 290px;
+      padding: 20px;
+      border: 1px solid #374151;
+      border-radius: 18px;
+      background: #111827;
+      color: white;
+      box-shadow: 0 10px 40px #0008;
+    }
+
+    #avIntroPanel.open {
+      display: block;
+      animation: avPopup .2s ease;
+    }
+
+    @keyframes avPopup {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #avIntroWidget.av-expanded #avIntroPanel {
+      display: block;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+      width: 50vw;
+      max-width: 620px;
+      min-width: 300px;
+      padding: 30px;
+      text-align: center;
+      border: 1px solid #60a5fa;
+      box-shadow: 0 0 55px #2563eb66;
+      animation: avCenter .3s ease;
+    }
+
+    @keyframes avCenter {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -46%);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    #avIntroWidget.av-expanded #avRobotButton {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000001;
+    }
+
+    .avIntroHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .avIntroTitle {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #avIntroWidget.av-expanded .avIntroTitle {
+      font-size: 26px;
+    }
+
+    #avIntroClose {
+      border: 0;
+      background: transparent;
+      color: white;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .avIntroDescription {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .avIntroLanguages {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .avIntroLang {
+      flex: 1;
+      padding: 11px;
+      border: 1px solid #4b5563;
+      border-radius: 10px;
+      background: #1f2937;
+      color: white;
+      cursor: pointer;
+    }
+
+    .avIntroLang.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    .avIntroControls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .avIntroControl {
+      width: 48px;
+      height: 45px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .avIntroControl.secondary {
+      background: #374151;
+    }
+
+    #avIntroStatus {
+      margin-top: 16px;
+      text-align: center;
+      color: #9ca3af;
+      font-size: 12px;
+      min-height: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    #avIntroWidget.av-expanded #avIntroStatus {
+      font-size: 15px;
+      color: #60a5fa;
+    }
+
+    #avMicIndicator {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin: 12px 0;
+      color: #9ca3af;
+      font-size: 12px;
+    }
+
+    #avMicDot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    #avMicIndicator.listening #avMicDot {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: avPulse 1s infinite;
+    }
+
+    @keyframes avPulse {
+      50% {
+        opacity: .3;
+        transform: scale(.8);
+      }
+    }
+
+    @media(max-width: 600px) {
+      #avIntroWidget {
+        right: 15px;
+        bottom: 15px;
+      }
+
+      #avIntroWidget.av-expanded #avIntroPanel {
+        width: 88vw;
+        min-width: 0;
+        padding: 22px;
+      }
+
+      #avRobotButton {
+        width: 56px;
+        height: 56px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  /* ---------------- CREATE HTML ---------------- */
+
+  const widget = document.createElement("div");
+  widget.id = "avIntroWidget";
+
+  widget.innerHTML = `
+    <button id="avRobotButton" aria-label="Open ANIVISION voice assistant">
+      🤖
+    </button>
+
+    <div id="avIntroPanel">
+
+      <div class="avIntroHeader">
+        <div class="avIntroTitle">ANIVISION</div>
+        <button id="avIntroClose" aria-label="Close">×</button>
+      </div>
+
+      <div class="avIntroDescription">
+        Your Voice & Vision Assistant
+      </div>
+
+      <div class="avIntroLanguages">
+        <button class="avIntroLang active" data-lang="en">
+          English
+        </button>
+
+        <button class="avIntroLang" data-lang="hi">
+          हिंदी
+        </button>
+      </div>
+
+      <div id="avMicIndicator">
+        <span id="avMicDot"></span>
+        <span id="avMicText">Microphone inactive</span>
+      </div>
+
+      <div class="avIntroControls">
+
+        <button class="avIntroControl" id="avIntroPlay"
+          title="Play">▶</button>
+
+        <button class="avIntroControl secondary" id="avIntroPause"
+          title="Pause / Resume">⏸</button>
+
+        <button class="avIntroControl secondary" id="avIntroStop"
+          title="Stop">■</button>
+
+      </div>
+
+      <div id="avIntroStatus">
+        Tap the robot to activate voice recognition.
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(widget);
+
+  /* ---------------- GET ELEMENTS ---------------- */
+
+  const robotButton = document.getElementById("avRobotButton");
+  const panel = document.getElementById("avIntroPanel");
+  const closeButton = document.getElementById("avIntroClose");
+
+  const playButton = document.getElementById("avIntroPlay");
+  const pauseButton = document.getElementById("avIntroPause");
+  const stopButton = document.getElementById("avIntroStop");
+
+  const status = document.getElementById("avIntroStatus");
+  const micIndicator = document.getElementById("avMicIndicator");
+  const micText = document.getElementById("avMicText");
+
+  const languageButtons =
+    document.querySelectorAll(".avIntroLang");
+
+  /* ---------------- VARIABLES ---------------- */
+
+  let selectedLanguage = "en";
+  let currentAudio = null;
+
+  let recognition = null;
+  let shouldListen = false;
+  let isListening = false;
+  let recognitionBlocked = false;
+
+  let collapseTimer = null;
+  let restartTimer = null;
+
+  /* ---------------- VISUAL FUNCTIONS ---------------- */
+
+  function activateRobot() {
+    clearTimeout(collapseTimer);
+
+    widget.classList.add("av-expanded");
+    panel.classList.add("open");
+  }
+
+  function collapseRobot() {
+    clearTimeout(collapseTimer);
+
+    collapseTimer = setTimeout(() => {
+      widget.classList.remove("av-expanded");
+    }, COLLAPSE_DELAY);
+  }
+
+  function setMicState(active, message) {
+    micIndicator.classList.toggle("listening", active);
+    micText.textContent = message;
+  }
+
+  /* ---------------- LANGUAGE ---------------- */
+
+  function selectLanguage(language) {
+    selectedLanguage = language;
+
+    languageButtons.forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.lang === language
+      );
+    });
+
+    if (recognition) {
+      recognition.lang =
+        language === "en" ? "en-IN" : "hi-IN";
+    }
+  }
+
+  languageButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      selectLanguage(button.dataset.lang);
+
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+
+      status.textContent =
+        selectedLanguage === "en"
+          ? "English selected"
+          : "हिंदी चुनी गई";
+
+      // Restart recognition in the selected language
+      if (shouldListen) {
+        stopRecognition();
+        setTimeout(startRecognition, 400);
+      }
+    });
+  });
+
+  /* ---------------- AUDIO PLAY ---------------- */
+
+  async function playIntro(language) {
+    selectLanguage(language);
+    activateRobot();
+
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+
+    const audio = new Audio(AUDIO_FILES[language]);
+    currentAudio = audio;
+
+    status.textContent =
+      language === "en"
+        ? "Playing English introduction..."
+        : "हिंदी परिचय चल रहा है...";
+
+    audio.addEventListener("ended", () => {
+      if (currentAudio === audio) {
+        currentAudio = null;
+        status.textContent = "Introduction completed";
+        collapseRobot();
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (currentAudio === audio) {
+        currentAudio = null;
+        status.textContent = "Audio file not found. Check filenames.";
+        collapseRobot();
+      }
+    });
+
+    try {
+      await audio.play();
+    } catch (error) {
+      console.error("ANIVISION AUDIO ERROR:", error);
+      status.textContent = "Audio could not start";
+    }
+  }
+
+  /* ---------------- AUDIO PAUSE ---------------- */
+
+  function pauseIntro() {
+    if (currentAudio && !currentAudio.paused) {
+      currentAudio.pause();
+      status.textContent = "Audio paused";
+      collapseRobot();
+    }
+  }
+
+  /* ---------------- AUDIO RESUME ---------------- */
+
+  async function resumeIntro(language) {
+    activateRobot();
+
+    if (!currentAudio) {
+      await playIntro(language);
+      return;
+    }
+
+    if (currentAudio.paused) {
+      try {
+        await currentAudio.play();
+        status.textContent = "Audio resumed";
+      } catch (error) {
+        console.error(error);
+        status.textContent = "Unable to resume audio";
+      }
+    }
+  }
+
+  /* ---------------- AUDIO RESTART ---------------- */
+
+  async function restartIntro(language) {
+    activateRobot();
+
+    if (!currentAudio) {
+      await playIntro(language);
+      return;
+    }
+
+    currentAudio.currentTime = 0;
+
+    try {
+      await currentAudio.play();
+      status.textContent = "Restarting introduction...";
+    } catch (error) {
+      console.error(error);
+      status.textContent = "Unable to restart audio";
+    }
+  }
+
+  /* ---------------- MANUAL CONTROLS ---------------- */
+
+  playButton.addEventListener("click", () => {
+    playIntro(selectedLanguage);
+  });
+
+  pauseButton.addEventListener("click", () => {
+    if (currentAudio && !currentAudio.paused) {
+      pauseIntro();
+    } else {
+      resumeIntro(selectedLanguage);
+    }
+  });
+
+  stopButton.addEventListener("click", () => {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+
+    status.textContent = "Audio stopped";
+    collapseRobot();
+  });
+
+  /* =================================================
+     SPEECH RECOGNITION
+  ================================================= */
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  function normalizeText(value) {
+    return value
+      .toLowerCase()
+      .replace(/[.,!?।]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function handleVoiceCommand(rawText) {
+    const transcript = normalizeText(rawText);
+
+    const compact = transcript.replace(/[^a-z]/g, "");
+
+    console.log("ANIVISION HEARD:", transcript);
+
+    // ENGLISH WAKE WORD
+    // "Hey Anivision" is enough to activate English intro.
+
+    const englishWake =
+      compact.includes("heyanivision") ||
+      compact.includes("heyanyvision") ||
+      compact.includes("heyanivisiontellmeaboutyourself");
+
+    if (
+      selectedLanguage === "en" &&
+      englishWake
+    ) {
+      activateRobot();
+      playIntro("en");
+      return;
+    }
+
+    // HINDI WAKE WORD
+
+    const hindiWake =
+      (
+        transcript.includes("अपने बारे में बताओ") ||
+        transcript.includes("अपने बारे मे बताओ")
+      ) &&
+      (
+        transcript.includes("anivision") ||
+        transcript.includes("ani vision") ||
+        transcript.includes("एनीविजन") ||
+        transcript.includes("एनिविजन")
+      );
+
+    if (
+      selectedLanguage === "hi" &&
+      hindiWake
+    ) {
+      activateRobot();
+      playIntro("hi");
+      return;
+    }
+
+    // ENGLISH AUDIO COMMANDS
+
+    if (selectedLanguage === "en") {
+
+      if (compact.includes("pause")) {
+        pauseIntro();
+        return;
+      }
+
+      if (compact.includes("restart")) {
+        restartIntro("en");
+        return;
+      }
+
+      if (compact.includes("resume")) {
+        resumeIntro("en");
+        return;
+      }
+    }
+
+    // HINDI AUDIO COMMANDS
+
+    if (selectedLanguage === "hi") {
+
+      if (
+        transcript.includes("शुरू से बोलो") ||
+        transcript.includes("शुरू से शुरू")
+      ) {
+        restartIntro("hi");
+        return;
+      }
+
+      if (
+        transcript.includes("दुबारा रुको") ||
+        transcript.includes("दोबारा रुको") ||
+        transcript.includes("रुको")
+      ) {
+        pauseIntro();
+        return;
+      }
+
+      if (transcript.includes("बोलो")) {
+        resumeIntro("hi");
+        return;
+      }
+    }
+  }
+
+  /* ---------------- RECOGNITION SETUP ---------------- */
+
+  function setupRecognition() {
+    if (!SpeechRecognition) {
+      status.textContent =
+        "Speech Recognition is not supported in this browser.";
+
+      setMicState(false, "Not supported");
+      return false;
+    }
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 5;
+
+    recognition.onstart = () => {
+      isListening = true;
+
+      setMicState(true, "Microphone listening");
+
+      status.textContent =
+        "Listening for ANIVISION commands...";
+    };
+
+    recognition.onresult = event => {
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
+        const result = event.results[i];
+
+        if (!result.isFinal) continue;
+
+        const alternatives = Array.from(result)
+          .map(item => item.transcript);
+
+        alternatives.forEach(text => {
+          handleVoiceCommand(text);
+        });
+      }
+    };
+
+    recognition.onerror = event => {
+      console.error(
+        "ANIVISION SPEECH ERROR:",
+        event.error
+      );
+
+      if (
+        event.error === "not-allowed" ||
+        event.error === "service-not-allowed"
+      ) {
+        recognitionBlocked = true;
+        shouldListen = false;
+
+        setMicState(false, "Microphone permission denied");
+
+        status.textContent =
+          "Allow microphone permission in Chrome site settings.";
+
+        return;
+      }
+
+      if (event.error === "audio-capture") {
+        status.textContent =
+          "No microphone detected by browser.";
+      } else if (event.error === "network") {
+        status.textContent =
+          "Speech recognition network error.";
+      } else if (event.error === "no-speech") {
+        status.textContent =
+          "No speech detected. Still listening...";
+      } else {
+        status.textContent =
+          "Recognition error: " + event.error;
+      }
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+
+      if (shouldListen && !recognitionBlocked) {
+        clearTimeout(restartTimer);
+
+        restartTimer = setTimeout(() => {
+          startRecognition();
+        }, 700);
+      } else {
+        setMicState(false, "Microphone inactive");
+      }
+    };
+
+    return true;
+  }
+
+  /* ---------------- START LISTENING ---------------- */
+
+  function startRecognition() {
+    if (!recognition || !shouldListen ||
+        isListening || recognitionBlocked) {
+      return;
+    }
+
+    recognition.lang =
+      selectedLanguage === "en" ? "en-IN" : "hi-IN";
+
+    try {
+      recognition.start();
+    } catch (error) {
+      console.warn("Recognition start failed:", error);
+    }
+  }
+
+  /* ---------------- STOP LISTENING ---------------- */
+
+  function stopRecognition() {
+    shouldListen = false;
+
+    clearTimeout(restartTimer);
+
+    if (recognition && isListening) {
+      try {
+        recognition.stop();
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
+    isListening = false;
+    setMicState(false, "Microphone inactive");
+  }
+
+  /* ---------------- OPEN ROBOT ---------------- */
+
+  function openRobot() {
+    panel.classList.add("open");
+
+    if (!SpeechRecognition) {
+      status.textContent =
+        "Use a supported browser such as Chrome.";
+      return;
+    }
+
+    if (!recognition) {
+      setupRecognition();
+    }
+
+    if (recognition) {
+      recognitionBlocked = false;
+      shouldListen = true;
+
+      // Start from this user click to allow permission request
+      startRecognition();
+    }
+  }
+
+  /* ---------------- CLOSE ROBOT ---------------- */
+
+  function closeRobot() {
+    panel.classList.remove("open");
+    widget.classList.remove("av-expanded");
+
+    stopRecognition();
+  }
+
+  robotButton.addEventListener("click", () => {
+    if (panel.classList.contains("open")) {
+      closeRobot();
+    } else {
+      openRobot();
+    }
+  });
+
+  closeButton.addEventListener("click", closeRobot);
+
+  /* ---------------- INITIAL STATE ---------------- */
+
+  setMicState(false, "Microphone inactive");
+
+  console.log("ANIVISION VOICE WIDGET INITIALIZED");
+
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // ==========================================
 // 31. INITIALIZE APP
 // ==========================================
